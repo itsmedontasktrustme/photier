@@ -16,6 +16,16 @@
   <p>Get an API key from Google AI Studio, then choose a Gemini model and evaluation prompt.</p>
   <label>Gemini API key<input id="apiKey" type="password" autocomplete="off" placeholder="AIza…"></label>
   <label>Model<input id="model" value="gemini-4-hydrogen" placeholder="gemini-4-hydrogen"></label>
+  <label>Status text<input id="statusText" value=". . ." placeholder=". . ."></label>
+  <label>Status close time (seconds, use -1 for no timeout)<input id="statusTimeout" type="number" step="0.1" value="2"></label>
+  <label>Response close time (seconds, use -1 for no timeout)<input id="responseTimeout" type="number" step="0.1" value="5"></label>
+  <label>Mouse shake sensitivity
+    <select id="shakeSensitivity">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+  </label>
   <label>Evaluation prompt<textarea id="prompt"></textarea></label>
   <button id="save" type="button">Save settings</button><span id="status"></span>
   <script src="options.js"></script>

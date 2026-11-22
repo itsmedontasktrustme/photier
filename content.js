@@ -4,8 +4,14 @@
 
   const status = document.createElement("div");
   status.id = "gemini-selection-status";
-  status.textContent = "Sending the whole visible screen to Gemini…";
-  document.documentElement.appendChild(status);
+  chrome.storage.sync.get({ statusText: ". . .", statusTimeout: 2 }, ({ statusText, statusTimeout }) => {
+    status.textContent = statusText;
+    document.documentElement.appendChild(status);
+    const timeoutSeconds = Number(statusTimeout);
+    if (timeoutSeconds !== -1) {
+      setTimeout(() => status.remove(), Math.max(0, timeoutSeconds || 0) * 1000);
+    }
+  });
 
   const rect = {
     left: 0,
@@ -17,6 +23,12 @@
   let shakeDirectionChanges = 0;
   let shakePreviousDirection = null;
   let shakeResetTimer = null;
+  let shakeMovementThreshold = 8;
+
+  chrome.storage.sync.get({ shakeSensitivity: "medium" }, ({ shakeSensitivity }) => {
+    const thresholds = { low: 16, medium: 8, high: 4 };
+    shakeMovementThreshold = thresholds[shakeSensitivity] || thresholds.medium;
+  });
 
   function closeGeminiUi() {
     status.remove();
@@ -32,7 +44,7 @@
     }, 500);
 
     const dx = event.movementX;
-    if (Math.abs(dx) < 8) return;
+    if (Math.abs(dx) < shakeMovementThreshold) return;
 
     const direction = Math.sign(dx);
     if (shakePreviousDirection !== null && direction !== shakePreviousDirection) {
@@ -72,8 +84,14 @@
 
     const panel = document.createElement("aside");
     panel.id = "gemini-result-panel";
-    panel.innerHTML = `<div class="gemini-result-header"><strong>Gemini evaluation</strong></div><div class="gemini-result-content"></div>`;
+    panel.innerHTML = `<div class="gemini-result-content"></div>`;
     panel.querySelector(".gemini-result-content").textContent = text;
     document.documentElement.appendChild(panel);
+    chrome.storage.sync.get({ responseTimeout: 5 }, ({ responseTimeout }) => {
+      const timeoutSeconds = Number(responseTimeout);
+      if (timeoutSeconds !== -1) {
+        setTimeout(() => panel.remove(), Math.max(0, timeoutSeconds || 0) * 1000);
+      }
+    });
   }
 })();
