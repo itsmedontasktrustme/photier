@@ -23,10 +23,10 @@
   let shakeDirectionChanges = 0;
   let shakePreviousDirection = null;
   let shakeResetTimer = null;
-  let shakeMovementThreshold = 8;
+  let shakeMovementThreshold = 6;
 
   chrome.storage.sync.get({ shakeSensitivity: "medium" }, ({ shakeSensitivity }) => {
-    const thresholds = { low: 16, medium: 8, high: 4 };
+    const thresholds = { low: 10, medium: 6, high: 3 };
     shakeMovementThreshold = thresholds[shakeSensitivity] || thresholds.medium;
   });
 
@@ -44,15 +44,34 @@
     }, 500);
 
     const dx = event.movementX;
-    if (Math.abs(dx) < shakeMovementThreshold) return;
+    const dy = event.movementY;
 
-    const direction = Math.sign(dx);
+    // Treat diagonal movement as a shake by tracking the dominant axis.
+    let direction;
+    if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= shakeMovementThreshold) {
+      direction = Math.sign(dx);
+    } else if (Math.abs(dy) >= shakeMovementThreshold) {
+      direction = Math.sign(dy);
+    } else {
+      return;
+    }
+
     if (shakePreviousDirection !== null && direction !== shakePreviousDirection) {
       shakeDirectionChanges += 1;
-      if (shakeDirectionChanges >= 3) {
-        closeGeminiUi();
-        window.removeEventListener("mousemove", onShakeMouseMove);
+      if (shakeDirectionChanges >= 2) {
+        const responsePanel = document.querySelector("#gemini-result-panel");
+
+        if (responsePanel) {
+          closeGeminiUi();
+          window.removeEventListener("mousemove", onShakeMouseMove);
+        } else {
+          status.remove();
+          shakeDirectionChanges = 0;
+          shakePreviousDirection = null;
+        }
+
         clearTimeout(shakeResetTimer);
+        return;
       }
     }
 
