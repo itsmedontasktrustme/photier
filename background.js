@@ -1,3 +1,5 @@
+importScripts("defaults.js");
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id || !tab.url) return;
 
@@ -51,8 +53,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function evaluateSelection(payload, tabId) {
   const { apiKey, model, prompt } = await chrome.storage.sync.get({
     apiKey: "",
-    model: "gemini-4-hydrogen",
-    prompt: "Evaluate this selected portion of a web page. Summarize it, identify issues or concerns, and provide actionable recommendations."
+    model: PHOTIER_DEFAULTS.model,
+    prompt: PHOTIER_DEFAULTS.prompt
   });
 
   if (!apiKey) {

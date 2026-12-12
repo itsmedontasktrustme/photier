@@ -9,13 +9,17 @@
     input, select, textarea { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
     textarea { min-height: 130px; resize: vertical; } button { margin-top: 18px; padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
     #status { display: inline-block; margin-left: 12px; color: #166534; }
+    #modelCheck { margin: 8px 0 0; padding: 8px 12px; font-size: 13px; }
+    #modelsStatus { margin-top: 6px; font-size: 13px; color: #4b5563; }
+    #modelsStatus.error { color: #b91c1c; }
   </style>
 </head>
 <body>
   <h1>Gemini Page Evaluator</h1>
   <p>Get an API key from Google AI Studio, then choose a Gemini model and evaluation prompt.</p>
   <label>Gemini API key<input id="apiKey" type="password" autocomplete="off" placeholder="AIza…"></label>
-  <label>Model<input id="model" value="gemini-4-hydrogen" placeholder="gemini-4-hydrogen"></label>
+  <label>Model<select id="model"><option value="gemini-4-hydrogen">gemini-4-hydrogen</option></select></label>
+  <button id="modelCheck" type="button">Check available models</button><div id="modelsStatus" role="status" aria-live="polite"></div>
   <label>Status text<input id="statusText" value=". . ." placeholder=". . ."></label>
   <label>Status close time (seconds, use -1 for no timeout)<input id="statusTimeout" type="number" step="0.1" value="2"></label>
   <label>Response close time (seconds, use -1 for no timeout)<input id="responseTimeout" type="number" step="0.1" value="5"></label>
@@ -30,6 +34,7 @@
   </label>
   <label>Evaluation prompt<textarea id="prompt"></textarea></label>
   <button id="save" type="button">Save settings</button><span id="status"></span>
+  <script src="defaults.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

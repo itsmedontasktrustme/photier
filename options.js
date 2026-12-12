@@ -1,17 +1,12 @@
-const defaults = {
-  model: "gemini-4-hydrogen",
-  statusText: ". . .",
-  statusTimeout: 2,
-  responseTimeout: 5,
-  responseRightShift: 0,
-  responseUpShift: 0,
-  shakeSensitivity: "medium",
-  prompt: "Evaluate this selected portion of a web page. Summarize it, identify issues or concerns, and provide actionable recommendations."
-};
+const defaults = PHOTIER_DEFAULTS;
 
 chrome.storage.sync.get({ apiKey: "", ...defaults }, ({ apiKey, model, statusText, statusTimeout, responseTimeout, responseRightShift, responseUpShift, shakeSensitivity, prompt }) => {
   document.querySelector("#apiKey").value = apiKey;
-  document.querySelector("#model").value = model;
+  const modelSelect = document.querySelector("#model");
+  if (![...modelSelect.options].some((option) => option.value === model)) {
+    modelSelect.add(new Option(model, model, true, true));
+  }
+  modelSelect.value = model;
   document.querySelector("#statusText").value = statusText;
   document.querySelector("#statusTimeout").value = statusTimeout;
   document.querySelector("#responseTimeout").value = responseTimeout;
@@ -19,6 +14,71 @@ chrome.storage.sync.get({ apiKey: "", ...defaults }, ({ apiKey, model, statusTex
   document.querySelector("#responseUpShift").value = responseUpShift;
   document.querySelector("#shakeSensitivity").value = ["low", "medium", "high"].includes(shakeSensitivity) ? shakeSensitivity : defaults.shakeSensitivity;
   document.querySelector("#prompt").value = prompt;
+});
+
+document.querySelector("#modelCheck").addEventListener("click", async () => {
+  const apiKey = document.querySelector("#apiKey").value.trim();
+  const button = document.querySelector("#modelCheck");
+  const status = document.querySelector("#modelsStatus");
+  const modelList = document.querySelector("#model");
+
+  status.classList.remove("error");
+  if (!apiKey) {
+    status.textContent = "Enter a Gemini API key first.";
+    status.classList.add("error");
+    document.querySelector("#apiKey").focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Checking…";
+  status.textContent = "Checking available models…";
+
+  try {
+    const models = [];
+    let pageToken = "";
+
+    do {
+      const url = new URL("https://generativelanguage.googleapis.com/v1beta/models");
+      url.searchParams.set("key", apiKey);
+      if (pageToken) url.searchParams.set("pageToken", pageToken);
+
+      const response = await fetch(url);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error?.message || `Model request failed (${response.status})`);
+      }
+
+      models.push(...(data.models || []));
+      pageToken = data.nextPageToken || "";
+    } while (pageToken);
+
+    const usableModels = models.filter((model) =>
+      (model.supportedGenerationMethods || []).includes("generateContent")
+    );
+    const currentModel = modelList.value;
+    modelList.replaceChildren(...usableModels.map((model) => {
+      const option = document.createElement("option");
+      option.value = model.name?.replace(/^models\//, "") || model.name;
+      option.textContent = model.displayName && model.displayName !== option.value
+        ? `${model.displayName} (${option.value})`
+        : option.value;
+      return option;
+    }));
+    if ([...modelList.options].some((option) => option.value === currentModel)) {
+      modelList.value = currentModel;
+    }
+
+    status.textContent = usableModels.length
+      ? `Found ${usableModels.length} model${usableModels.length === 1 ? "" : "s"}. Select one from the model field.`
+      : "No models supporting generateContent were found.";
+  } catch (error) {
+    status.textContent = error.message || "Could not check available models.";
+    status.classList.add("error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Check available models";
+  }
 });
 
 document.querySelector("#save").addEventListener("click", async () => {
