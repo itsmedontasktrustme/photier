@@ -105,8 +105,13 @@
     panel.id = "gemini-result-panel";
     panel.innerHTML = `<div class="gemini-result-content"></div>`;
     panel.querySelector(".gemini-result-content").textContent = text;
-    document.documentElement.appendChild(panel);
-    chrome.storage.sync.get({ responseTimeout: 5 }, ({ responseTimeout }) => {
+    chrome.storage.sync.get({ responseTimeout: 5, responseRightShift: 0, responseUpShift: 0 }, ({ responseTimeout, responseRightShift, responseUpShift }) => {
+      const rightShift = Math.max(0, Number(responseRightShift) || 0);
+      const upShift = Math.max(0, Number(responseUpShift) || 0);
+      panel.style.left = `calc(16px + ${rightShift}px)`;
+      panel.style.bottom = `calc(16px + ${upShift}px)`;
+      document.documentElement.appendChild(panel);
+
       const timeoutSeconds = Number(responseTimeout);
       if (timeoutSeconds !== -1) {
         setTimeout(() => panel.remove(), Math.max(0, timeoutSeconds || 0) * 1000);
