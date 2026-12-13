@@ -12,6 +12,9 @@
     #modelCheck { margin: 8px 0 0; padding: 8px 12px; font-size: 13px; }
     #modelsStatus { margin-top: 6px; font-size: 13px; color: #4b5563; }
     #modelsStatus.error { color: #b91c1c; }
+    #reset, #resetPrompt { background: #6b7280; }
+    #reset { margin-left: 8px; }
+    #resetPrompt { margin-top: 8px; padding: 8px 12px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -33,7 +36,8 @@
     </select>
   </label>
   <label>Evaluation prompt<textarea id="prompt"></textarea></label>
-  <button id="save" type="button">Save settings</button><span id="status"></span>
+  <button id="resetPrompt" type="button">Reset prompt to default</button>
+  <div><button id="save" type="button">Save settings</button><button id="reset" type="button">Reset settings to defaults</button><span id="status"></span></div>
   <script src="defaults.js"></script>
   <script src="options.js"></script>
 </body>

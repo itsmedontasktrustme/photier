@@ -81,6 +81,17 @@ document.querySelector("#modelCheck").addEventListener("click", async () => {
   }
 });
 
+document.querySelector("#resetPrompt").addEventListener("click", () => {
+  document.querySelector("#prompt").value = defaults.prompt;
+  document.querySelector("#prompt").focus();
+  document.querySelector("#status").textContent = "Prompt reset; click Save settings to persist it";
+});
+
+document.querySelector("#reset").addEventListener("click", async () => {
+  await chrome.storage.sync.set(defaults);
+  window.location.reload();
+});
+
 document.querySelector("#save").addEventListener("click", async () => {
   const apiKey = document.querySelector("#apiKey").value.trim();
   const model = document.querySelector("#model").value.trim() || defaults.model;
