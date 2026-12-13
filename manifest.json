@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Page Evaluator",
+  "name": "Photier",
   "description": "Select a page area and send it to Gemini for evaluation.",
   "version": "1.0.0",
   "permissions": ["activeTab", "storage", "tabs", "contextMenus", "scripting"],

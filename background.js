@@ -4,7 +4,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id || !tab.url) return;
 
   if (/^(chrome|chrome-extension|edge|about):/.test(tab.url)) {
-    console.warn("Gemini Page Evaluator cannot run on browser-internal pages:", tab.url);
+    console.warn("Photier cannot run on browser-internal pages:", tab.url);
     return;
   }
 

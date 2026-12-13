@@ -1,4 +1,4 @@
-# Gemini Page Evaluator
+# Photier
 
 A Chrome Manifest V3 extension that captures the current page view and page text, sends them to Gemini for evaluation, and displays the response in a floating panel.
 
